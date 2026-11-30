@@ -11,7 +11,6 @@ from pathlib import Path
 
 from generate_data import DEFAULT_ORDERS, DEFAULT_SEED, GENERATOR_VERSION, PERIODS, generate_data, sha256
 from models import Order, Product, RawOrder, Refund
-from report import render_report
 
 ROOT = Path(__file__).resolve().parent
 COLUMNS = (
@@ -19,9 +18,10 @@ COLUMNS = (
     "net_revenue_pence", "product_cost_pence", "fulfilment_cost_pence",
     "contribution_pence", "refunded_orders",
 )
-CANDIDATE_FILES = ("solution.py", "analysis.sql", "tests/test_candidate.py", "RESPONSE.md")
-COMPARED_FILES = ("summary.csv", "quality.json", "report.html", "manifest.json")
+CANDIDATE_FILES = ("solution.py", "analysis.sql", "tests/test_candidate.py")
+COMPARED_FILES = ("summary.csv", "quality.json", "manifest.json")
 OUTPUT_FILES = (*COMPARED_FILES, "reproducibility.json")
+LEGACY_OUTPUT_FILES = ("report.html",)
 SCHEMA = """
 CREATE TABLE orders (
     order_id TEXT PRIMARY KEY, period TEXT NOT NULL, channel TEXT NOT NULL,
@@ -94,7 +94,7 @@ def write_json(path: Path, value) -> None:
 
 
 def clear_outputs(root: Path) -> None:
-    for name in OUTPUT_FILES:
+    for name in (*OUTPUT_FILES, *LEGACY_OUTPUT_FILES):
         (root / "output" / name).unlink(missing_ok=True)
 
 
@@ -115,14 +115,12 @@ def run_once(root: Path, *, base_orders: int, seed: int) -> dict[str, str]:
         writer.writerows(rows)
     quality = prepared.quality._asdict()
     write_json(output / "quality.json", quality)
-    response = (root / "RESPONSE.md").read_text(encoding="utf-8")
-    (output / "report.html").write_text(render_report(COLUMNS, rows, quality, response), encoding="utf-8")
     manifest = {
         "generator_version": GENERATOR_VERSION, "seed": seed, "base_orders": base_orders,
         "periods": PERIODS, "inputs": inputs,
         "environment": {"python": platform.python_version(), "sqlite": sqlite3.sqlite_version},
         "candidate_files": {name: sha256(root / name) for name in CANDIDATE_FILES},
-        "outputs": {name: sha256(output / name) for name in COMPARED_FILES[:3]},
+        "outputs": {name: sha256(output / name) for name in ("summary.csv", "quality.json")},
     }
     write_json(output / "manifest.json", manifest)
     return {name: sha256(output / name) for name in COMPARED_FILES}
@@ -162,8 +160,8 @@ def main(argv=None) -> int:
             if first != second:
                 raise ValueError("The two runs produced different files. No reproducibility record was saved.")
             write_json(ROOT / "output/reproducibility.json", {"matched": True, "hashes": second})
-            print("Two runs produced identical summary, quality, report and manifest bytes.")
-        print("Files are in output/. Open output/report.html to view the report. Matching runs can still contain calculation errors.")
+            print("Two runs produced identical summary, quality and manifest bytes.")
+        print("Files are in output/. Review output/summary.csv; matching runs can still contain calculation errors.")
         return 0
     except Exception as error:
         clear_outputs(ROOT)

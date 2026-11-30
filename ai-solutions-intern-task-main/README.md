@@ -1,109 +1,73 @@
 # Technical task
 
-Use Python and SQL to investigate a fictional automotive components supplier's performance, then recommend what the business should do next. Your results should be reproducible and useful to senior staff. No automotive knowledge is required.
+Use Python and SQL to investigate a fictional automotive components supplier's performance and recommend what the business should do next. The work should be reproducible and useful to senior staff. No automotive knowledge is required.
 
-Allow about one hour, including reading and writing your response. There is no hard time limit. Working partial submissions receive credit for the evidence they contain. We assess clear, useful communication. Speed, extra features and file format earn no automatic bonus.
+Allow about one hour. There is no hard time limit, and working partial submissions receive credit. Clear, useful communication matters more than speed or extra features.
 
-## The business question
+## Business question
 
-A fictional supplier sells components to vehicle manufacturers, parts distributors, and workshop networks. Its senior team wants to understand why sales increased while contribution weakened, and what to do next. Compare two equal periods. The `baseline` covers 1 to 28 May 2026, and `current` covers 1 to 28 June 2026. Both have the same completed 30-day follow-up for customer credits on returned components.
+The supplier sells components to vehicle manufacturers, parts distributors, and workshop networks. Its senior team wants to understand why sales increased while contribution weakened. Compare two equal periods: `baseline` (1-28 May 2026) and `current` (1-28 June 2026). Both periods have the same completed 30-day follow-up for customer credits on returned components.
 
-You will work with 20,000 generated base orders, plus repeated deliveries, invalid rows, products, and customer credits. The dataset fits on a laptop without cloud infrastructure or distributed processing.
+The task uses 20,000 generated base orders plus repeated deliveries, invalid rows, products, and customer credits. The data fits on a laptop; no cloud or distributed processing is needed. Contribution is net revenue minus component and fulfilment costs. It is not profit: fixed overhead, tax, and acquisition spend are excluded. All money is GBP pence.
 
-Contribution means net revenue minus component and fulfilment costs. It excludes fixed overhead, tax, and acquisition spend, so it is not profit. All money is in GBP pence.
-
-The scenario and generator were created with AI assistance. The generator creates all synthetic rows locally and deterministically. Every company, product code, price, volume, and pattern is invented. The data is not sourced or derived from any real company and does not represent industry benchmarks.
+The scenario and data generator were created with AI assistance. All companies, products, prices, volumes, and patterns are fictional and synthetic; they are not industry benchmarks.
 
 ## Start here
 
-Use Python 3.10 or newer with its standard library and SQLite support. No additional packages, accounts, API keys or paid tools are needed. Download or clone this repository, open a terminal in its folder and run:
+Use Python 3.10 or newer with its standard library and SQLite. No extra packages, accounts, API keys, or paid tools are needed. From the task folder, run:
 
 ```sh
-python3 run.py --check-setup
-python3 run.py --check-repro
+python run.py --check-setup
+python -m unittest discover -s tests
 ```
 
-On Windows, use `python` or `py` in place of `python3` if needed.
+On Windows, use `py` instead of `python` if needed. Read [DATA.md](DATA.md) for the exact validation rules, schema, and required CSV columns.
 
-The supplied pipeline generates CSVs, prepares orders, builds a local SQLite database, runs the SQL and creates a self-contained report. The starter runs with deliberately incorrect data preparation and SQL. Setup checks, supplied tests and a successful repeat run do not prove the results are correct.
+The supplied pipeline generates the synthetic inputs, prepares orders, loads a local SQLite database, runs your SQL, and writes `output/summary.csv` plus verification metadata. The starter's Python preparation and SQL contain deliberate errors. A passing setup check or repeat run does not prove that your calculations are correct.
 
-Read [DATA.md](DATA.md) for the exact rules, types and output columns. Open `output/report.html` in a browser to see the supplied report layout.
+## Your code changes
 
-## Your work
-
-Make your code and response changes in these four files. You may also add a business report and preview:
+Make your code changes in these three files:
 
 | File | What to do |
 | --- | --- |
-| `solution.py` | Repair `prepare_orders`: normalize and validate the input, handle duplicate orders and report quality counts. |
+| `solution.py` | Repair `prepare_orders`: normalize and validate input, handle duplicate orders, and report data-quality counts. |
 | `analysis.sql` | Calculate performance by period, customer channel, and component family. Handle customer credits without losing or multiplying orders. Keep business calculations in SQL. |
-| `tests/test_candidate.py` | Add at least one Python test and one SQL test, each using small independent inputs and a hand-calculated expected result. Each should catch a plausible error. |
-| `RESPONSE.md` | Give your business recommendation or identify your separate report, then explain your method using the supplied headings. |
+| `tests/test_candidate.py` | Add at least one Python test and one SQL test using small independent inputs and hand-calculated expected results. Each test should catch a plausible error. |
 
-The generator, database loading, HTML report, reproducibility check and ZIP packaging are supplied. You can use the HTML report or choose another format. PowerPoint and Power BI are encouraged where they help explain your findings. A separate report is optional.
+## PowerPoint brief
 
-Suggested timing is 10 minutes to read and run the starter, 25 minutes for Python and SQL, 10 minutes for tests, and 15 minutes for the recommendation, final run and packaging. Prioritize a result you can explain. Note any unfinished work and submit a working partial result.
+Create one concise business-facing `.pptx` for a nontechnical senior reader. This PowerPoint is the requested report; do not make an HTML report. Aim for 4-5 slides and use clear labels, readable charts, and figures that can be traced to your corrected results.
 
-## Explain the result
+Your slides must:
 
-Prepare a brief report for a nontechnical senior reader. Explain the period change and cite at least two corrected result values. Identify a material segment by customer channel and component family. Recommend an action and quantify one illustrative opportunity. State the assumption or limitation behind your estimate.
+1. Explain the changes between the two periods and support them with at least two corrected values from `output/summary.csv`. Identify a material customer-channel and component-family segment.
+2. Recommend a specific business action and estimate its potential value. Show the calculation and state assumptions and limitations. For example, estimate the value of bringing one segment's current customer-credit rate back to its baseline rate while holding current gross sales and other costs fixed. Treat this as an illustration, not a forecast, realized saving, profit measure, or proof of causality. A negative result is not a saving.
+3. Show one practical way the business could use the data: who would use it, what decision or action it supports, and how success would be measured (including the metric and comparison period).
+4. Briefly explain a material Python/SQL correction and how you verified it. For the five-million-order scale, name one likely bottleneck, a proposed change, and its tradeoff. If you used AI, state the model if known, its purpose, and an output you independently checked. AI use is optional; you should be able to explain your work.
 
-Choose either route:
+Keep the recommendation proportionate to the evidence. Credit-to-gross is a money ratio, not a returned-unit rate. Do not imply that the synthetic figures describe a real company or industry.
 
-- Use the supplied HTML report. Write up to 200 words under `Business recommendation` in `RESPONSE.md`. The pipeline includes this text in `output/report.html` alongside the results.
-- Submit your own report in any file format. Under `Business recommendation`, give its archived filename, such as `business-report/Performance report.pptx`, rather than repeating the narrative. Submit an actual file; a link alone is insufficient. If the report needs multiple files, put them in one ZIP and submit that as the report. For formats that need specialist software, a readable PDF or image preview is recommended and optional.
+## Verify and find the result
 
-Keep a separate report concise, such as a few slides or one focused dashboard. It has no fixed word limit. The 200-word limit applies only to the inline recommendation in `RESPONSE.md`. We assess clarity, evidence and usefulness within the business value and communication score. Charts, slides and dashboard interactions can improve that score when they help the reader. The tool and file extension earn no extra points.
-
-For one possible scenario, choose a segment and subtract current gross sales multiplied by its baseline credit-to-gross ratio from its current credit value. Hold sales and other costs fixed. A negative result is not a saving. You may use another supported scenario. Treat the estimate as an illustration, not a forecast, realized saving, or proof of causality.
-
-Use up to 100 words under `Method and scale`. Describe one correction and how you checked it, your AI or manual method, and one bottleneck, proposed change and tradeoff at five million orders. If you used AI, name the model if known, its purpose and an output you verified. Token or cost figures are optional. Label estimates and unknown values.
-
-Your own AI tools are optional. We do not supply AI access or credits, and paid access earns no advantage. You are responsible for your work and should be able to explain it. Exclude credentials, chat logs and personal information.
-
-## Verify and submit privately
-
-Run your tests, regenerate the final outputs twice, then build the ZIP. For the supplied HTML report:
+Run the tests and then regenerate the final analysis twice:
 
 ```sh
-python3 -m unittest discover -s tests
-python3 run.py --check-repro
-python3 package_submission.py
+python -m unittest discover -s tests
+python run.py --check-repro
 ```
 
-For a separate report, run the same tests and final pipeline command, then package the report file:
+The repeatability check compares calculated outputs across two complete runs. Matching runs confirm repeatability, not correctness; your independent tests should check the calculations. The requested CSV is `output/summary.csv`. The pipeline also writes JSON quality and verification metadata for your own checks; those files are not submission items. The PowerPoint is created separately and is not generated by the pipeline.
 
-```sh
-python3 package_submission.py --business-report "reports/Performance report.pptx"
-```
+## What to submit
 
-You can also include a preview, for example for a Power BI report:
+Send these items individually through the recruiter-provided invitation or reply channel. Do not create or send a full-results ZIP.
 
-```sh
-python3 package_submission.py --business-report "reports/Performance report.pbix" --report-preview "reports/Performance preview.pdf"
-```
+1. **Code:** your changed `solution.py`, `analysis.sql`, and `tests/test_candidate.py`.
+2. **CSV:** `output/summary.csv`.
+3. **PowerPoint:** your concise business-facing `.pptx`.
 
-Replace the example paths with your files. Relative paths resolve from the task folder. `--report-preview` requires `--business-report`. The packager copies the report unchanged into `business-report/<filename>` and the preview into `business-report/preview/<filename>` inside the ZIP. They may share a filename because they occupy separate folders. Update the report filename in `RESPONSE.md` before the final `--check-repro` run.
-
-Run `python3 run.py --check-repro` before packaging. It compares the summary, quality counts, report and manifest byte for byte across two complete runs. It writes a reproducibility record only when they match. Matching outputs confirm repeatability. Use your tests to check the calculations.
-
-The five output files are:
-
-| File | Purpose |
-| --- | --- |
-| `output/summary.csv` | Your SQL results. |
-| `output/quality.json` | Your six data quality counts. |
-| `output/report.html` | Supplied performance comparisons and the business section of your response, containing either your recommendation or a reference to your separate report. |
-| `output/manifest.json` | Input, code and output hashes, dataset settings and environment versions. |
-| `output/reproducibility.json` | The successful two-run comparison. |
-
-Email `submission.zip` privately using the recruiter invitation or reply channel. Keep your answers out of public forks, pull requests and issues. The ZIP contains code, SQL, tests, documentation, your response, five generated output files and any report and preview you passed to the packager. Working partial submissions also need the reproducibility record.
-
-All five output files are required whichever report format you choose. Someone extracting the ZIP can regenerate them and the data with the documented command, without network access. The pipeline does not regenerate a separate report or preview. Check that these files agree with your final results.
-
-The default package excludes raw CSVs, the database, large logs, credentials, Git history and this repository's PDF and PowerPoint overviews. To include your own PowerPoint, pass it with `--business-report`. The packager preserves selected report and preview files unchanged.
-
-`python3 run.py` performs one full run and removes any previous reproducibility record. Both run modes remove stale generated outputs if the pipeline fails. You can use `--orders` and `--seed` to try alternate data; use the default dataset for your submitted result.
+Do not submit generated input data, the SQLite database, JSON verification files, HTML, logs, credentials, or chat logs. Keep your answer private; do not post it in a public fork, pull request, or issue.
 
 ## How we review it
 
@@ -115,6 +79,6 @@ The default package excludes raw CSVs, the database, large logs, credentials, Gi
 | Verification and reproducibility | 15 |
 | Tool and scale judgment | 10 |
 
-Reviewers assess your reasoning, recommendations and verification. They may use automated checks and AI-assisted technical review. Human reviewers award partial credit and make shortlist decisions. Shortlisted candidates may be asked to explain their approach to technical and nontechnical audiences.
+Reviewers assess reasoning, recommendations, and verification. They may use automated checks and AI-assisted technical review. Human reviewers award partial credit and make shortlist decisions. Shortlisted candidates may be asked to explain their approach to technical and nontechnical audiences.
 
-A [task overview](docs/technical-task.pdf) summarises the instructions and assessment criteria. A [PowerPoint overview](docs/technical-task.pptx) is also available.
+A [PowerPoint overview](docs/technical-task.pptx) summarises the task and assessment criteria.

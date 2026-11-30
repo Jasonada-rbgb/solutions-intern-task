@@ -1,6 +1,6 @@
 # Data and calculation rules
 
-Use these rules for your implementation and tests. They define all the business rules for the task. The generator and pipeline are supplied. Make code and response changes in the four files listed in the [README](README.md). You may also add a business report and optional preview.
+Use these rules for your implementation and tests. They define all the business rules for the task. The generator and pipeline are supplied. Make code changes in the three files listed in the [README](README.md), and create your PowerPoint separately.
 
 ## Dataset
 
@@ -102,12 +102,12 @@ Each order contributes to counts, gross sales, and costs once, regardless of how
 
 The supplied `query_summary(orders, refunds, products, query)` helper uses this schema for small SQL tests. See the imports in `tests/test_candidate.py`. Build test records directly, independently of the generated totals. The supplied tests check that the pipeline runs and pass before you repair the starter.
 
-## Supplied report and reproduction
+## Output and reproduction
 
-The report sums segment counts and money values to compare the periods overall. Contribution margin is total contribution divided by total net revenue. Credit ratio is total customer credits divided by total gross sales. This compares money values. The dataset contains no returned-unit counts. Calculate these ratios from totals. Do not average segment ratios. The report handles zero denominators and negative values. It includes segment changes, quality counts, and only the `Business recommendation` section of `RESPONSE.md`. It escapes candidate text so the browser cannot execute it as HTML.
+The pipeline writes `output/summary.csv`, which contains your SQL results, and JSON files with data-quality counts, run metadata, and the two-run reproducibility check. It does not create an HTML report or PowerPoint. Use the summary CSV as the evidence source for your PowerPoint, then submit only the files listed in the [README](README.md).
 
-You can use the supplied HTML as your business report or submit a separate file, including PowerPoint or Power BI, as described in the [README](README.md). For a separate report, put its archived filename in the business section of `RESPONSE.md` instead of repeating the narrative. The generated HTML remains one of the five required output files.
+To compare periods overall, sum the segment counts and money values. Calculate contribution margin from total contribution divided by total net revenue, and the customer-credit ratio from total credits divided by total gross sales. Do not average segment ratios. Credit-to-gross compares money values; the dataset contains no returned-unit counts. Handle zero denominators and negative values explicitly.
 
-The manifest records generator settings, periods, input row counts and hashes, Python and SQLite versions, the four candidate file hashes, and summary, quality and report hashes. Paths are relative. Stable outputs exclude timestamps, elapsed times and local usernames. The reproducibility record compares summary, quality, report and manifest across two full runs. Reproduction requires the same inputs, code and environment. Matching outputs establish repeatability, not business correctness.
+The manifest records generator settings, periods, input row counts and hashes, Python and SQLite versions, hashes for the three candidate code files, and output hashes. Paths are relative. Stable outputs exclude timestamps, elapsed times, and local usernames. The reproducibility record compares the summary CSV, quality counts, and manifest across two full runs. Reproduction requires the same inputs, code, and environment. Matching outputs establish repeatability, not business correctness.
 
-The packager copies a report supplied through `package_submission.py --business-report "PATH"` unchanged into `business-report/<filename>` in the submission ZIP. It copies an optional `--report-preview "PATH"` into `business-report/preview/<filename>`. These files are outside the pipeline's generation and two-run comparison. The five generated outputs still reproduce as described above. A preview requires a report. Submit actual files; a link alone is insufficient. A readable PDF or image preview is recommended when the report needs specialist software.
+The JSON files and local SQLite database support your own verification. They are not required submission items. The generated input CSVs and database can be recreated with the documented command; do not edit the generated CSVs.
